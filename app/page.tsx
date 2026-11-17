@@ -1,6 +1,5 @@
 import Link from "next/link";
 import ItemCard from "@/components/items/ItemCard";
-import Navbar from "@/components/layout/Navbar";
 import { supabase } from "@/lib/supabase/client";
 
 export default async function HomePage() {
@@ -16,8 +15,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <Navbar />
-
       <main className="min-h-screen bg-[#F7F8FA] text-[#172033]">
         {/* Hero New hero page starting from here */}
         <section className="mx-auto max-w-7xl px-5 pt-8 sm:px-6">

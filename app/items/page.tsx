@@ -69,7 +69,7 @@ export default function ItemsPage() {
       <section className="relative isolate overflow-hidden bg-[#101D2F] text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-40 -z-10 h-112 w-112 rounded-full border-60 border-white/[0.035]"
+          className="pointer-events-none absolute -right-24 -top-40 -z-10 h-112 w-md rounded-full border-60 border-white/[0.035]"
         />
         <div
           aria-hidden="true"
@@ -85,7 +85,9 @@ export default function ItemsPage() {
               </div>
               <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
                 A little lost?
-                <span className="mt-1 block text-amber-400">Let’s find it.</span>
+                <span className="mt-1 block text-amber-400">
+                  Let’s find it.
+                </span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
                 Browse what your neighbors have lost or found. The right post
@@ -138,8 +140,19 @@ export default function ItemsPage() {
                 fill="none"
                 className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
               >
-                <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
-                <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <circle
+                  cx="10.8"
+                  cy="10.8"
+                  r="6.8"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                />
+                <path
+                  d="m16 16 4 4"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
               </svg>
               <input
                 type="search"
@@ -156,7 +169,12 @@ export default function ItemsPage() {
             >
               {filters.map((filter) => {
                 const active = selectedType === filter;
-                const label = filter === "ALL" ? "All items" : filter === "LOST" ? "Lost" : "Found";
+                const label =
+                  filter === "ALL"
+                    ? "All items"
+                    : filter === "LOST"
+                      ? "Lost"
+                      : "Found";
 
                 return (
                   <button
@@ -173,7 +191,9 @@ export default function ItemsPage() {
                     {label}
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
-                        active ? "bg-white/15 text-white" : "bg-slate-200/70 text-slate-500"
+                        active
+                          ? "bg-white/15 text-white"
+                          : "bg-slate-200/70 text-slate-500"
                       }`}
                     >
                       {loading ? "–" : counts[filter]}
@@ -197,8 +217,12 @@ export default function ItemsPage() {
             </h2>
           </div>
           {!loading && (
-            <p className="text-sm font-medium text-slate-500" aria-live="polite">
-              {filteredItems.length} {filteredItems.length === 1 ? "item" : "items"}
+            <p
+              className="text-sm font-medium text-slate-500"
+              aria-live="polite"
+            >
+              {filteredItems.length}{" "}
+              {filteredItems.length === 1 ? "item" : "items"}
               {search.trim() ? " matching your search" : " to explore"}
             </p>
           )}
@@ -229,9 +253,25 @@ export default function ItemsPage() {
         ) : filteredItems.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center sm:py-20">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-amber-50 text-amber-600">
-              <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" className="h-8 w-8">
-                <circle cx="21" cy="21" r="12" stroke="currentColor" strokeWidth="2.5" />
-                <path d="m30 30 9 9M21 15v7m0 5h.02" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 48 48"
+                fill="none"
+                className="h-8 w-8"
+              >
+                <circle
+                  cx="21"
+                  cy="21"
+                  r="12"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                />
+                <path
+                  d="m30 30 9 9M21 15v7m0 5h.02"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
               </svg>
             </div>
             <h3 className="mt-5 text-xl font-bold text-[#172033]">
