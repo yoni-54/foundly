@@ -46,9 +46,13 @@ export default async function MessagesPage() {
     .order("created_at", { ascending: true });
 
   return (
-    <main className="min-h-screen bg-gray-100 px-6 py-10">
-      <div className="mx-auto max-w-6xl">
-        <h1 className="mb-6 text-3xl font-bold text-gray-900">Messages</h1>
+    <main className="min-h-screen bg-[#f7f8fa] px-4 py-8 sm:px-6 lg:py-12">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-8">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-amber-600">Your Foundly inbox</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#101D2F] sm:text-4xl">Messages</h1>
+          <p className="mt-2 text-sm text-slate-500">Keep the conversation going and bring lost things home.</p>
+        </div>
 
         {error ? (
           <p className="text-red-500">
