@@ -120,7 +120,7 @@ export default function MessagesClient({
   const conversations = useMemo(() => {
     const users = new Map<string, Message>();
 
-    for (const msg of messages) {
+    for (const msg of messageList) {
       const otherUserId =
         msg.sender_id === currentUserId ? msg.receiver_id : msg.sender_id;
 
@@ -128,7 +128,7 @@ export default function MessagesClient({
     }
 
     return Array.from(users.entries()).reverse();
-  }, [messages, currentUserId]);
+  }, [messageList, currentUserId]);
 
   const selectedMessages = messageList.filter((msg) => {
     if (!selectedUserId) return false;
@@ -173,24 +173,27 @@ export default function MessagesClient({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-      <div className="flex h-[650px] flex-col md:flex-row">
+    <div className="h-[min(720px,calc(100dvh-270px))] min-h-[520px] overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.28)]">
+      <div className="flex h-full flex-col md:flex-row">
         {/* Conversations */}
-        <aside className="w-full shrink-0 border-b border-gray-200 bg-gray-50 md:w-[280px] md:border-b-0 md:border-r lg:w-[320px]">
-          <div className="border-b border-gray-200 px-5 py-4">
-            <h2 className="text-lg font-semibold text-gray-900">
+        <aside className="w-full shrink-0 border-b border-slate-200 bg-[#fbfcfe] md:w-[300px] md:border-b-0 md:border-r lg:w-[350px]">
+          <div className="border-b border-slate-100 px-6 py-6">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-amber-600">Foundly inbox</p>
+            <h2 className="text-xl font-bold tracking-tight text-[#101D2F]">
               Conversations
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              Your recent conversations
+              Pick up where you left off
             </p>
           </div>
 
-          <div className="overflow-y-auto">
+          <div className="max-h-[270px] overflow-y-auto md:max-h-none md:h-[calc(100%-100px)]">
             {conversations.length === 0 ? (
-              <div className="px-5 py-8 text-center">
-                <p className="text-sm text-gray-500">No conversations yet.</p>
+              <div className="px-6 py-12 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">✦</div>
+                <p className="mt-4 text-sm font-semibold text-slate-700">A little quiet here</p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">Your conversations will show up once you connect with someone.</p>
               </div>
             ) : (
               conversations.map(([userId, latestMessage]) => {
@@ -203,7 +206,7 @@ export default function MessagesClient({
                     key={userId}
                     onClick={() => setSelectedUserId(userId)}
                     className={`flex w-full gap-3 border-b border-gray-200 px-5 py-4 text-left transition ${
-                      selectedUserId === userId ? "bg-white" : "hover:bg-white"
+                      selectedUserId === userId ? "bg-amber-50/60" : "hover:bg-white"
                     }`}
                   >
                     {/* Avatar */}
@@ -221,11 +224,11 @@ export default function MessagesClient({
 
                     {/* Conversation preview */}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold text-gray-900">
+                      <p className="truncate text-sm font-bold text-[#14243b]">
                         {profile?.name ?? "User"}
                       </p>
 
-                      <p className="mt-1 truncate text-sm text-gray-500">
+                      <p className="mt-1 truncate text-xs text-slate-500">
                         {latestMessage.message}
                       </p>
                     </div>
@@ -239,23 +242,23 @@ export default function MessagesClient({
         {/* Chat */}
         <section className="flex min-h-0 min-w-0 flex-1 flex-col">
           {!selectedUserId ? (
-            <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center bg-amber-50/30 px-6 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-2xl">
                 💬
               </div>
 
-              <h2 className="mt-4 text-lg font-semibold text-gray-900">
-                Your messages
+              <h2 className="mt-6 text-xl font-bold tracking-tight text-[#101D2F]">
+                Good things start with a conversation
               </h2>
 
               <p className="mt-2 max-w-sm text-sm text-gray-500">
-                Select a conversation from the left to start chatting.
+                Select someone from your inbox and keep the story moving.
               </p>
             </div>
           ) : (
             <>
               {/* Chat header */}
-              <div className="flex items-center gap-3 border-b border-gray-200 px-6 py-4">
+              <div className="sticky top-0 z-10 flex shrink-0 items-center gap-4 border-b border-slate-100 bg-white px-6 py-5">
                 {selectedProfile?.picture ? (
                   <img
                     src={selectedProfile.picture}
@@ -269,17 +272,17 @@ export default function MessagesClient({
                 )}
 
                 <div>
-                  <h2 className="font-semibold text-gray-900">
+                  <h2 className="font-bold text-[#101D2F]">
                     {selectedProfile?.name ?? "User"}
                   </h2>
 
-                  <p className="text-xs text-gray-500">Conversation</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Conversation</p>
                 </div>
               </div>
 
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto bg-gray-50 px-6 py-6">
-                <div className="space-y-3">
+              <div className="min-h-0 flex-1 overflow-y-auto bg-[#f8fafc] px-5 py-7 sm:px-8">
+                <div className="mx-auto max-w-3xl space-y-5">
                   {selectedMessages.map((msg) => {
                     const isMine = msg.sender_id === currentUserId;
 
@@ -291,13 +294,16 @@ export default function MessagesClient({
                         }`}
                       >
                         <div
-                          className={`max-w-[85%] sm:max-w-[75%] lg:max-w-[65%] rounded-2xl px-4 py-3 text-sm leading-6 ${
+                          className={`max-w-[88%] whitespace-pre-wrap rounded-[22px] px-5 py-3.5 text-sm leading-6 shadow-sm sm:max-w-[75%] ${
                             isMine
-                              ? "rounded-br-md bg-black text-white"
-                              : "rounded-bl-md bg-white text-gray-900 shadow-sm"
+                              ? "rounded-br-md bg-[#14243b] text-white"
+                              : "rounded-bl-md border border-slate-100 bg-white text-slate-800"
                           }`}
                         >
                           {msg.message}
+                          <time className={`mt-1 block text-[9px] leading-none ${isMine ? "text-slate-300" : "text-slate-400"}`}>
+                            {new Date(msg.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                          </time>
                         </div>
                       </div>
                     );
@@ -306,8 +312,8 @@ export default function MessagesClient({
               </div>
 
               {/* Message input */}
-              <div className="border-t border-gray-200 bg-white p-4">
-                <div className="flex items-end gap-3">
+              <div className="sticky bottom-0 z-10 shrink-0 border-t border-slate-100 bg-white p-4 sm:p-5">
+                <div className="mx-auto flex max-w-3xl items-end gap-3 rounded-[22px] border border-slate-200 bg-[#f8fafc] p-2 shadow-inner transition focus-within:border-amber-300 focus-within:ring-4 focus-within:ring-amber-100/70">
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
@@ -319,13 +325,13 @@ export default function MessagesClient({
                     }}
                     placeholder="Write a message..."
                     rows={1}
-                    className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
+                    className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
                   />
 
                   <button
                     onClick={handleSend}
                     disabled={sending || !message.trim()}
-                    className="shrink-0 rounded-xl bg-black px-4 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="shrink-0 rounded-2xl bg-amber-500 px-5 py-3 text-sm font-bold text-[#14243b] shadow-sm transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {sending ? "Sending..." : "Send"}
                   </button>
