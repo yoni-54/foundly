@@ -1,18 +1,13 @@
 import { auth0 } from "@/lib/auth0";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import MessagesClient from "./MessagesClient";
 
 export default async function MessagesPage() {
   const session = await auth0.getSession();
 
   if (!session) {
-    return (
-      <main className="min-h-screen p-8">
-        <h1 className="text-2xl font-bold text-gray-900">
-          You are not logged in
-        </h1>
-      </main>
-    );
+    redirect("/auth/login");
   }
 
   const supabase = await createServerSupabaseClient();
