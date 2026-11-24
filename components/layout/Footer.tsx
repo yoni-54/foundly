@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { auth0 } from "@/lib/auth0";
 
 const footerLinks = [
   { href: "/", label: "Home" },
@@ -6,7 +7,9 @@ const footerLinks = [
   { href: "/messages", label: "Messages" },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const session = await auth0.getSession();
+
   return (
     <footer className="relative isolate mt-auto overflow-hidden bg-[#101D2F] text-white">
       <div
@@ -119,14 +122,35 @@ export default function Footer() {
                   Post an item
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/auth/login"
-                  className="text-sm font-medium text-slate-200 transition-colors hover:text-amber-300 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-amber-400"
-                >
-                  Log in
-                </Link>
-              </li>
+              {session ? (
+                <>
+                  <li>
+                    <Link
+                      href="/messages"
+                      className="text-sm font-medium text-slate-200 transition-colors hover:text-amber-300 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-amber-400"
+                    >
+                      Messages
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/auth/logout"
+                      className="text-sm font-medium text-slate-200 transition-colors hover:text-amber-300 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-amber-400"
+                    >
+                      Log out
+                    </Link>
+                  </li>
+                </>
+              ) : (
+                <li>
+                  <Link
+                    href="/auth/login"
+                    className="text-sm font-medium text-slate-200 transition-colors hover:text-amber-300 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-amber-400"
+                  >
+                    Log in
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
         </div>

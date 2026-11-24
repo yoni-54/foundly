@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase/client";
 
 type Message = {
@@ -23,6 +24,43 @@ type MessagesClientProps = {
   currentUserId: string;
   profiles: Profile[];
 };
+
+function ProfileAvatar({
+  picture,
+  name,
+  className,
+}: {
+  picture: string | null | undefined;
+  name: string | null | undefined;
+  className: string;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const initial = name?.trim().charAt(0).toUpperCase() || "U";
+
+  if (picture && !imageFailed) {
+    return (
+      <Image
+        src={picture}
+        alt={name ?? "User"}
+        width={44}
+        height={44}
+        unoptimized
+        className={className}
+        onError={() => setImageFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <div
+      role="img"
+      aria-label={`${name ?? "User"} profile placeholder`}
+      className={`${className} flex items-center justify-center bg-gray-900 text-sm font-semibold text-white`}
+    >
+      {initial}
+    </div>
+  );
+}
 
 export default function MessagesClient({
   messages,
@@ -210,17 +248,12 @@ export default function MessagesClient({
                     }`}
                   >
                     {/* Avatar */}
-                    {profile?.picture ? (
-                      <img
-                        src={profile.picture}
-                        alt={profile.name ?? "User"}
-                        className="h-11 w-11 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-900 text-sm font-semibold text-white">
-                        {profile?.name?.charAt(0).toUpperCase() ?? "U"}
-                      </div>
-                    )}
+                    <ProfileAvatar
+                      key={`${userId}-${profile?.picture ?? ""}`}
+                      picture={profile?.picture}
+                      name={profile?.name}
+                      className="h-11 w-11 shrink-0 rounded-full object-cover"
+                    />
 
                     {/* Conversation preview */}
                     <div className="min-w-0 flex-1">
@@ -259,17 +292,12 @@ export default function MessagesClient({
             <>
               {/* Chat header */}
               <div className="sticky top-0 z-10 flex shrink-0 items-center gap-4 border-b border-slate-100 bg-white px-6 py-5">
-                {selectedProfile?.picture ? (
-                  <img
-                    src={selectedProfile.picture}
-                    alt={selectedProfile.name ?? "User"}
-                    className="h-10 w-10 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-900 text-sm font-semibold text-white">
-                    {selectedProfile?.name?.charAt(0).toUpperCase() ?? "U"}
-                  </div>
-                )}
+                <ProfileAvatar
+                  key={`${selectedUserId}-${selectedProfile?.picture ?? ""}`}
+                  picture={selectedProfile?.picture}
+                  name={selectedProfile?.name}
+                  className="h-10 w-10 rounded-full object-cover"
+                />
 
                 <div>
                   <h2 className="font-bold text-[#101D2F]">
