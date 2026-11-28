@@ -10,12 +10,93 @@ const links = [
   { href: "/messages", label: "Messages" },
 ];
 
-export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
+function AuthToast({ kind }: { kind: "login" | "logout" }) {
+  const isLogin = kind === "login";
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed left-1/2 top-24 z-60 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-[#101D2F]/95 p-4 text-white shadow-[0_20px_60px_-18px_rgba(16,29,47,0.55)] backdrop-blur-xl motion-safe:animate-[foundly-toast-in_260ms_cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none sm:left-auto sm:right-6 sm:translate-x-0"
+    >
+      <div className="flex items-center gap-3.5">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-400 text-[#101D2F] shadow-lg shadow-amber-400/20">
+          {isLogin ? (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <path
+                d="m5 12 4.5 4.5L19 7"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">
+            Account update
+          </span>
+          <span className="mt-0.5 block text-base font-bold tracking-tight">
+            {isLogin ? "Welcome back" : "You are signed out"}
+          </span>
+          <span className="mt-0.5 block text-sm text-slate-300">
+            {isLogin
+              ? "You are now signed in to Foundly."
+              : "You have safely signed out of Foundly."}
+          </span>
+        </span>
+      </div>
+      <div className="-mx-4 -mb-4 mt-4 h-1 bg-white/10">
+        <div className="h-full w-full origin-left bg-amber-400 motion-safe:animate-[foundly-toast-progress_4s_linear_forwards] motion-reduce:animate-none" />
+      </div>
+    </div>
+  );
+}
+
+export default function NavbarClient({
+  isLoggedIn,
+  showLoginToastInitially,
+  showLogoutToastInitially,
+}: {
+  isLoggedIn: boolean;
+  showLoginToastInitially: boolean;
+  showLogoutToastInitially: boolean;
+}) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showLoginToast, setShowLoginToast] = useState(false);
+  const [showLoginToast, setShowLoginToast] = useState(showLoginToastInitially);
+  const [showLogoutToast, setShowLogoutToast] = useState(
+    showLogoutToastInitially,
+  );
 
   useEffect(() => {
+    if (showLoginToastInitially) {
+      document.cookie =
+        "foundly-login-success=; Max-Age=0; Path=/; SameSite=Lax";
+      const timeout = window.setTimeout(() => setShowLoginToast(false), 4000);
+      return () => window.clearTimeout(timeout);
+    }
     if (!isLoggedIn) return;
 
     const currentUrl = new URL(window.location.href);
@@ -43,7 +124,17 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
       window.clearTimeout(showTimeout);
       window.clearTimeout(hideTimeout);
     };
-  }, [isLoggedIn]);
+  }, [isLoggedIn, showLoginToastInitially]);
+
+  useEffect(() => {
+    if (!showLogoutToastInitially) return;
+
+    document.cookie =
+      "foundly-logout-success=; Max-Age=0; Path=/; SameSite=Lax";
+    const timeout = window.setTimeout(() => setShowLogoutToast(false), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [showLogoutToastInitially]);
+
   const startLogin = () => {
     window.sessionStorage.setItem("foundly:login-pending", "true");
   };
@@ -52,15 +143,8 @@ export default function NavbarClient({ isLoggedIn }: { isLoggedIn: boolean }) {
 
   return (
     <>
-      {showLoginToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-5 top-24 z-60 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-800 shadow-lg"
-        >
-          You are logged in successfully.
-        </div>
-      )}
+      {showLoginToast && <AuthToast kind="login" />}
+      {showLogoutToast && <AuthToast kind="logout" />}
       <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 shadow-[0_8px_30px_-24px_rgba(16,29,47,0.35)] backdrop-blur-xl">
         <nav
           aria-label="Main navigation"

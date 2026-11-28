@@ -13,8 +13,15 @@ export const auth0 = new Auth0Client({
     }
 
     const destination = new URL(context.returnTo || "/", context.appBaseUrl);
-    destination.searchParams.set("login", "success");
-    return NextResponse.redirect(destination);
+    const response = NextResponse.redirect(destination);
+    response.cookies.set("foundly-login-success", "true", {
+      httpOnly: false,
+      maxAge: 30,
+      path: "/",
+      sameSite: "lax",
+      secure: context.appBaseUrl.startsWith("https://"),
+    });
+    return response;
   },
   session: {
     rolling: true,

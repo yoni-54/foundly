@@ -4,6 +4,20 @@ import { auth0 } from "./lib/auth0";
 export async function proxy(request: NextRequest) {
   const authResponse = await auth0.middleware(request);
 
+  if (
+    request.nextUrl.pathname === "/auth/logout" &&
+    authResponse.status >= 300 &&
+    authResponse.status < 400
+  ) {
+    authResponse.cookies.set("foundly-logout-success", "true", {
+      httpOnly: false,
+      maxAge: 30,
+      path: "/",
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+    });
+  }
+
   // Always return the auth response.
   //
   // Note: The auth response forwards requests to your app routes by default.
