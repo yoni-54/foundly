@@ -23,6 +23,7 @@ export const auth0 = new Auth0Client({
     });
     return response;
   },
+  /*Added Resend email send for first time users on the Post Login Action of the Auth0 dashboard */
   session: {
     rolling: true,
     inactivityDuration: 60 * 60 * 24,
