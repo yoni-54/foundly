@@ -85,6 +85,7 @@ export default function NavbarClient({
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [showLoginToast, setShowLoginToast] = useState(showLoginToastInitially);
   const [showLogoutToast, setShowLogoutToast] = useState(
     showLogoutToastInitially,
@@ -208,22 +209,35 @@ export default function NavbarClient({
             </div>
 
             <div className="hidden items-center gap-2 md:flex">
-              {isLoggedIn ? (
-                <Link
-                  href="/auth/logout"
-                  className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#101D2F] focus-visible:outline-2 focus-visible:outline-amber-500"
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  aria-expanded={accountMenuOpen}
+                  aria-controls="account-menu"
+                  onClick={() => setAccountMenuOpen((open) => !open)}
+                  className="grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-[#101D2F] transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
                 >
-                  Log out
-                </Link>
-              ) : (
-                <Link
-                  href="/auth/login"
-                  onClick={startLogin}
-                  className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#101D2F] focus-visible:outline-2 focus-visible:outline-amber-500"
-                >
-                  Log in
-                </Link>
-              )}
+                  <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.7" />
+                    <path d="M5.5 20a6.5 6.5 0 0 1 13 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  </svg>
+                </button>
+                {accountMenuOpen && (
+                  <div id="account-menu" className="absolute right-0 top-full z-50 mt-2 w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                    {isLoggedIn ? (
+                      <>
+                        <Link href="/profile" onClick={() => setAccountMenuOpen(false)} className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">My profile</Link>
+                        <Link href="/messages" onClick={() => setAccountMenuOpen(false)} className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Messages</Link>
+                        <div className="my-1 border-t border-slate-100" />
+                        <Link href="/auth/logout" onClick={() => setAccountMenuOpen(false)} className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-[#101D2F]">Log out</Link>
+                      </>
+                    ) : (
+                      <Link href="/auth/login" onClick={() => { setAccountMenuOpen(false); startLogin(); }} className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Log in</Link>
+                    )}
+                  </div>
+                )}
+              </div>
               <Link
                 href="/items/post"
                 className="group inline-flex items-center gap-2 rounded-full bg-[#101D2F] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#101D2F]/15 transition hover:-translate-y-0.5 hover:bg-[#1d334d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
@@ -302,15 +316,18 @@ export default function NavbarClient({
               </div>
               <div className="mt-3 flex gap-3 border-t border-slate-100 pt-4">
                 <Link
-                  href={isLoggedIn ? "/auth/logout" : "/auth/login"}
+                  href={isLoggedIn ? "/profile" : "/auth/login"}
                   onClick={() => {
                     setMenuOpen(false);
                     if (!isLoggedIn) startLogin();
                   }}
                   className="flex-1 rounded-full border border-slate-200 px-4 py-3 text-center text-sm font-semibold text-[#101D2F]"
                 >
-                  {isLoggedIn ? "Log out" : "Log in"}
+                  {isLoggedIn ? "My profile" : "Log in"}
                 </Link>
+                {isLoggedIn && (
+                  <Link href="/auth/logout" onClick={() => setMenuOpen(false)} className="flex-1 rounded-full border border-slate-200 px-4 py-3 text-center text-sm font-semibold text-[#101D2F]">Log out</Link>
+                )}
                 <Link
                   href="/items/post"
                   onClick={() => setMenuOpen(false)}
