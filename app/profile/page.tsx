@@ -43,7 +43,7 @@ export default async function ProfilePage() {
   const userName = user.name || user.email || "Foundly member";
   const myItems = items ?? [];
   const inboxMessages = messages ?? [];
-
+  /*new ui*/
   return (
     <main className="min-h-screen bg-[#f5f7fa] pb-16 text-[#172033]">
       <section className="bg-[#101d2f] text-white">
