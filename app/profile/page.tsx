@@ -34,7 +34,7 @@ export default async function ProfilePage() {
       .order("created_at", { ascending: false }),
     supabase
       .from("messages")
-      .select("id, sender_id, message, created_at")
+      .select("id, item_id, sender_id, message, created_at")
       .eq("receiver_id", user.sub)
       .order("created_at", { ascending: false })
       .limit(3),
@@ -43,6 +43,39 @@ export default async function ProfilePage() {
   const userName = user.name || user.email || "Foundly member";
   const myItems = items ?? [];
   const inboxMessages = messages ?? [];
+  const senderIds = [...new Set(inboxMessages.map((message) => message.sender_id))];
+  const messageItemIds = [
+    ...new Set(
+      inboxMessages
+        .map((message) => message.item_id)
+        .filter((itemId): itemId is string => itemId !== null),
+    ),
+  ];
+  const [senderProfilesResult, messageItemsResult] = await Promise.all([
+    senderIds.length > 0
+      ? supabase
+          .from("profiles")
+          .select("user_id, name")
+          .in("user_id", senderIds)
+      : Promise.resolve({ data: [], error: null }),
+    messageItemIds.length > 0
+      ? supabase
+          .from("items")
+          .select("id, title")
+          .in("id", messageItemIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const senderNames = new Map(
+    (senderProfilesResult.data ?? []).map((profile) => [
+      profile.user_id,
+      profile.name,
+    ]),
+  );
+  const messageItemTitles = new Map(
+    (messageItemsResult.data ?? []).map((item) => [item.id, item.title]),
+  );
+  const messageContextError =
+    senderProfilesResult.error || messageItemsResult.error;
   /*new ui*/
   return (
     <main className="min-h-screen bg-[#f5f7fa] pb-16 text-[#172033]">
@@ -222,20 +255,68 @@ export default async function ProfilePage() {
                 </p>
               </div>
             ) : (
-              <div className="mt-4 divide-y divide-slate-100">
-                {inboxMessages.map((message) => (
-                  <div key={message.id} className="py-4 first:pt-1 last:pb-1">
-                    <p className="line-clamp-3 text-sm leading-6 text-slate-700">
-                      {message.message}
-                    </p>
-                    <p className="mt-2 text-xs text-slate-400">
-                      {new Date(message.created_at).toLocaleDateString(
-                        undefined,
-                        { month: "short", day: "numeric" },
-                      )}
-                    </p>
-                  </div>
-                ))}
+              <div className="mt-4">
+                {messageContextError && (
+                  <p
+                    role="alert"
+                    className="mb-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800"
+                  >
+                    Some sender or item details couldn’t be loaded.
+                  </p>
+                )}
+                <div className="divide-y divide-slate-100">
+                  {inboxMessages.map((message) => {
+                    const senderName =
+                      senderNames.get(message.sender_id) || "Foundly member";
+                    const itemTitle = message.item_id
+                      ? messageItemTitles.get(message.item_id)
+                      : undefined;
+
+                    return (
+                      <article
+                        key={message.id}
+                        className="flex gap-3 py-4 first:pt-1 last:pb-1"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#101d2f] text-xs font-bold text-white"
+                        >
+                          {initials(senderName)}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <p className="truncate text-sm font-bold text-[#101d2f]">
+                              <span className="font-medium text-slate-500">
+                                From{" "}
+                              </span>
+                              {senderName}
+                            </p>
+                            <time
+                              dateTime={message.created_at}
+                              className="shrink-0 text-[11px] text-slate-400"
+                            >
+                              {new Date(message.created_at).toLocaleDateString(
+                                undefined,
+                                { month: "short", day: "numeric" },
+                              )}
+                            </time>
+                          </div>
+                          {itemTitle && message.item_id && (
+                            <Link
+                              href={`/items/${message.item_id}`}
+                              className="mt-1 block truncate text-xs font-semibold text-amber-800 hover:underline"
+                            >
+                              About: {itemTitle}
+                            </Link>
+                          )}
+                          <p className="mt-1 line-clamp-3 text-sm leading-5 text-slate-600">
+                            {message.message}
+                          </p>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
             )}
             <Link
