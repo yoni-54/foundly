@@ -70,7 +70,10 @@ export default function MessagesClient({
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [messageList, setMessageList] = useState(messages);
+  const [profileList, setProfileList] = useState(profiles);
   const [sending, setSending] = useState(false);
+  const [loadingMessages, setLoadingMessages] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const selectedUserIdRef = useRef<string | null>(null);
 
@@ -83,61 +86,58 @@ export default function MessagesClient({
     let cancelled = false;
 
     async function setupRealtime() {
-      const response = await fetch("/api/auth/token");
+      try {
+        const response = await fetch("/api/messages");
+        const data = await response.json();
 
-      if (!response.ok) {
-        console.error("Failed to get auth token");
-        return;
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load messages.");
+        }
+
+        if (cancelled) return;
+
+        setMessageList(data.messages ?? []);
+        setProfileList(data.profiles ?? []);
+        supabase.realtime.setAuth(data.idToken);
+
+        channel = supabase
+          .channel("messages")
+          .on(
+            "postgres_changes",
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "messages",
+            },
+            (payload) => {
+              const newMessage = payload.new as Message;
+              const selectedId = selectedUserIdRef.current;
+
+              const belongsToConversation =
+                (newMessage.sender_id === currentUserId &&
+                  newMessage.receiver_id === selectedId) ||
+                (newMessage.sender_id === selectedId &&
+                  newMessage.receiver_id === currentUserId);
+
+              if (belongsToConversation) {
+                setMessageList((prev) => {
+                  if (prev.some((msg) => msg.id === newMessage.id)) {
+                    return prev;
+                  }
+
+                  return [...prev, newMessage];
+                });
+              }
+            },
+          )
+          .subscribe();
+      } catch (error) {
+        setLoadError(
+          error instanceof Error ? error.message : "Could not load messages.",
+        );
+      } finally {
+        if (!cancelled) setLoadingMessages(false);
       }
-
-      const { idToken } = await response.json();
-
-      if (!idToken || cancelled) {
-        return;
-      }
-
-      // Authenticate Realtime before creating the channel
-      supabase.realtime.setAuth(idToken);
-
-      if (cancelled) {
-        return;
-      }
-
-      channel = supabase
-        .channel("messages")
-        .on(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "messages",
-          },
-          (payload) => {
-            console.log("Realtime message:", payload);
-
-            const newMessage = payload.new as Message;
-            const selectedId = selectedUserIdRef.current;
-
-            const belongsToConversation =
-              (newMessage.sender_id === currentUserId &&
-                newMessage.receiver_id === selectedId) ||
-              (newMessage.sender_id === selectedId &&
-                newMessage.receiver_id === currentUserId);
-
-            if (belongsToConversation) {
-              setMessageList((prev) => {
-                if (prev.some((msg) => msg.id === newMessage.id)) {
-                  return prev;
-                }
-
-                return [...prev, newMessage];
-              });
-            }
-          },
-        )
-        .subscribe((status) => {
-          console.log("Realtime status:", status);
-        });
     }
 
     setupRealtime();
@@ -151,7 +151,7 @@ export default function MessagesClient({
     };
   }, [currentUserId]);
 
-  const selectedProfile = profiles.find(
+  const selectedProfile = profileList.find(
     (profile) => profile.user_id === selectedUserId,
   );
 
@@ -211,12 +211,14 @@ export default function MessagesClient({
   }
 
   return (
-    <div className="h-[min(720px,calc(100dvh-270px))] min-h-[520px] overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.28)]">
+    <div className="h-[min(720px,calc(100dvh-270px))] min-h-130 overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.28)]">
       <div className="flex h-full flex-col md:flex-row">
         {/* Conversations */}
-        <aside className="w-full shrink-0 border-b border-slate-200 bg-[#fbfcfe] md:w-[300px] md:border-b-0 md:border-r lg:w-[350px]">
+        <aside className="w-full shrink-0 border-b border-slate-200 bg-[#fbfcfe] md:w-75 md:border-b-0 md:border-r lg:w-87.5">
           <div className="border-b border-slate-100 px-6 py-6">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-amber-600">Foundly inbox</p>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-amber-600">
+              Foundly inbox
+            </p>
             <h2 className="text-xl font-bold tracking-tight text-[#101D2F]">
               Conversations
             </h2>
@@ -226,16 +228,33 @@ export default function MessagesClient({
             </p>
           </div>
 
-          <div className="max-h-[270px] overflow-y-auto md:max-h-none md:h-[calc(100%-100px)]">
-            {conversations.length === 0 ? (
+          <div className="max-h-67.5 overflow-y-auto md:max-h-none md:h-[calc(100%-100px)]">
+            {loadingMessages ? (
+              <p className="px-6 py-12 text-center text-sm text-gray-500">
+                Loading messages...
+              </p>
+            ) : loadError ? (
+              <p
+                role="alert"
+                className="px-6 py-12 text-center text-sm text-red-600"
+              >
+                {loadError}
+              </p>
+            ) : conversations.length === 0 ? (
               <div className="px-6 py-12 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">✦</div>
-                <p className="mt-4 text-sm font-semibold text-slate-700">A little quiet here</p>
-                <p className="mt-1 text-xs leading-5 text-slate-500">Your conversations will show up once you connect with someone.</p>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
+                  ✦
+                </div>
+                <p className="mt-4 text-sm font-semibold text-slate-700">
+                  A little quiet here
+                </p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Your conversations will show up once you connect with someone.
+                </p>
               </div>
             ) : (
               conversations.map(([userId, latestMessage]) => {
-                const profile = profiles.find(
+                const profile = profileList.find(
                   (profile) => profile.user_id === userId,
                 );
 
@@ -244,7 +263,9 @@ export default function MessagesClient({
                     key={userId}
                     onClick={() => setSelectedUserId(userId)}
                     className={`flex w-full gap-3 border-b border-gray-200 px-5 py-4 text-left transition ${
-                      selectedUserId === userId ? "bg-amber-50/60" : "hover:bg-white"
+                      selectedUserId === userId
+                        ? "bg-amber-50/60"
+                        : "hover:bg-white"
                     }`}
                   >
                     {/* Avatar */}
@@ -304,7 +325,10 @@ export default function MessagesClient({
                     {selectedProfile?.name ?? "User"}
                   </h2>
 
-                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Conversation</p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{" "}
+                    Conversation
+                  </p>
                 </div>
               </div>
 
@@ -329,8 +353,13 @@ export default function MessagesClient({
                           }`}
                         >
                           {msg.message}
-                          <time className={`mt-1 block text-[9px] leading-none ${isMine ? "text-slate-300" : "text-slate-400"}`}>
-                            {new Date(msg.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                          <time
+                            className={`mt-1 block text-[9px] leading-none ${isMine ? "text-slate-300" : "text-slate-400"}`}
+                          >
+                            {new Date(msg.created_at).toLocaleTimeString([], {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })}
                           </time>
                         </div>
                       </div>
@@ -353,7 +382,7 @@ export default function MessagesClient({
                     }}
                     placeholder="Write a message..."
                     rows={1}
-                    className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+                    className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
                   />
 
                   <button
