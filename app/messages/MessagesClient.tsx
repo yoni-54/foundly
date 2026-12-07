@@ -25,6 +25,20 @@ type MessagesClientProps = {
   profiles: Profile[];
 };
 
+async function readJsonResponse(response: Response) {
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (!contentType.includes("json")) {
+    throw new Error(
+      response.redirected
+        ? "Your session may have expired. Please sign in again."
+        : `The server returned an unexpected response (${response.status}). Please try again.`,
+    );
+  }
+
+  return response.json();
+}
+
 function ProfileAvatar({
   picture,
   name,
@@ -72,8 +86,6 @@ export default function MessagesClient({
   const [messageList, setMessageList] = useState(messages);
   const [profileList, setProfileList] = useState(profiles);
   const [sending, setSending] = useState(false);
-  const [loadingMessages, setLoadingMessages] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
 
   const selectedUserIdRef = useRef<string | null>(null);
 
@@ -87,17 +99,19 @@ export default function MessagesClient({
 
     async function setupRealtime() {
       try {
-        const response = await fetch("/api/messages");
-        const data = await response.json();
+        const response = await fetch("/api/auth/token");
+        const data = await readJsonResponse(response);
 
         if (!response.ok) {
-          throw new Error(data.error || "Could not load messages.");
+          throw new Error(data.error || "Could not authenticate message updates.");
+        }
+
+        if (!data.idToken) {
+          throw new Error("Authentication token not found. Please sign in again.");
         }
 
         if (cancelled) return;
 
-        setMessageList(data.messages ?? []);
-        setProfileList(data.profiles ?? []);
         supabase.realtime.setAuth(data.idToken);
 
         channel = supabase
@@ -132,11 +146,7 @@ export default function MessagesClient({
           )
           .subscribe();
       } catch (error) {
-        setLoadError(
-          error instanceof Error ? error.message : "Could not load messages.",
-        );
-      } finally {
-        if (!cancelled) setLoadingMessages(false);
+        console.error("Could not initialize message updates:", error);
       }
     }
 
@@ -194,7 +204,7 @@ export default function MessagesClient({
         }),
       });
 
-      const data = await response.json();
+      const data = await readJsonResponse(response);
 
       if (!response.ok) {
         alert(data.error || "Failed to send message");
@@ -204,7 +214,7 @@ export default function MessagesClient({
       setMessage("");
     } catch (error) {
       console.error(error);
-      alert("Something went wrong");
+      alert(error instanceof Error ? error.message : "Something went wrong");
     } finally {
       setSending(false);
     }
@@ -229,18 +239,7 @@ export default function MessagesClient({
           </div>
 
           <div className="max-h-67.5 overflow-y-auto md:max-h-none md:h-[calc(100%-100px)]">
-            {loadingMessages ? (
-              <p className="px-6 py-12 text-center text-sm text-gray-500">
-                Loading messages...
-              </p>
-            ) : loadError ? (
-              <p
-                role="alert"
-                className="px-6 py-12 text-center text-sm text-red-600"
-              >
-                {loadError}
-              </p>
-            ) : conversations.length === 0 ? (
+            {conversations.length === 0 ? (
               <div className="px-6 py-12 text-center">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
                   ✦
