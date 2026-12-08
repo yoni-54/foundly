@@ -84,7 +84,6 @@ export default function MessagesClient({
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [messageList, setMessageList] = useState(messages);
-  const [profileList, setProfileList] = useState(profiles);
   const [sending, setSending] = useState(false);
 
   const selectedUserIdRef = useRef<string | null>(null);
@@ -103,11 +102,15 @@ export default function MessagesClient({
         const data = await readJsonResponse(response);
 
         if (!response.ok) {
-          throw new Error(data.error || "Could not authenticate message updates.");
+          throw new Error(
+            data.error || "Could not authenticate message updates.",
+          );
         }
 
         if (!data.idToken) {
-          throw new Error("Authentication token not found. Please sign in again.");
+          throw new Error(
+            "Authentication token not found. Please sign in again.",
+          );
         }
 
         if (cancelled) return;
@@ -161,7 +164,7 @@ export default function MessagesClient({
     };
   }, [currentUserId]);
 
-  const selectedProfile = profileList.find(
+  const selectedProfile = profiles.find(
     (profile) => profile.user_id === selectedUserId,
   );
 
@@ -221,10 +224,14 @@ export default function MessagesClient({
   }
 
   return (
-    <div className="h-[min(720px,calc(100dvh-270px))] min-h-130 overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.28)]">
-      <div className="flex h-full flex-col md:flex-row">
+    <div className="h-[min(720px,calc(100dvh-220px))] min-h-105 overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_80px_-36px_rgba(15,23,42,0.28)] lg:h-[min(720px,calc(100dvh-270px))] lg:min-h-130">
+      <div className="flex h-full flex-col lg:flex-row">
         {/* Conversations */}
-        <aside className="w-full shrink-0 border-b border-slate-200 bg-[#fbfcfe] md:w-75 md:border-b-0 md:border-r lg:w-87.5">
+        <aside
+          className={`flex min-h-0 w-full shrink-0 flex-col border-b border-slate-200 bg-[#fbfcfe] lg:w-87.5 lg:border-b-0 lg:border-r ${
+            selectedUserId ? "hidden lg:flex" : "flex"
+          }`}
+        >
           <div className="border-b border-slate-100 px-6 py-6">
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-amber-600">
               Foundly inbox
@@ -238,7 +245,7 @@ export default function MessagesClient({
             </p>
           </div>
 
-          <div className="max-h-67.5 overflow-y-auto md:max-h-none md:h-[calc(100%-100px)]">
+          <div className="min-h-0 flex-1 overflow-y-auto">
             {conversations.length === 0 ? (
               <div className="px-6 py-12 text-center">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
@@ -253,7 +260,7 @@ export default function MessagesClient({
               </div>
             ) : (
               conversations.map(([userId, latestMessage]) => {
-                const profile = profileList.find(
+                const profile = profiles.find(
                   (profile) => profile.user_id === userId,
                 );
 
@@ -293,7 +300,11 @@ export default function MessagesClient({
         </aside>
 
         {/* Chat */}
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <section
+          className={`min-h-0 min-w-0 flex-1 flex-col ${
+            selectedUserId ? "flex" : "hidden lg:flex"
+          }`}
+        >
           {!selectedUserId ? (
             <div className="flex flex-1 flex-col items-center justify-center bg-amber-50/30 px-6 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-2xl">
@@ -312,6 +323,14 @@ export default function MessagesClient({
             <>
               {/* Chat header */}
               <div className="sticky top-0 z-10 flex shrink-0 items-center gap-4 border-b border-slate-100 bg-white px-6 py-5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedUserId(null)}
+                  aria-label="Back to conversations"
+                  className="rounded-full p-2 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 lg:hidden"
+                >
+                  <span aria-hidden="true">←</span>
+                </button>
                 <ProfileAvatar
                   key={`${selectedUserId}-${selectedProfile?.picture ?? ""}`}
                   picture={selectedProfile?.picture}
