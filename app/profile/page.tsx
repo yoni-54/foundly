@@ -76,7 +76,6 @@ export default async function ProfilePage() {
   );
   const messageContextError =
     senderProfilesResult.error || messageItemsResult.error;
-  /*new ui*/
   return (
     <main className="min-h-screen bg-[#f5f7fa] pb-16 text-[#172033]">
       <section className="bg-[#101d2f] text-white">
