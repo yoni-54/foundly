@@ -19,7 +19,6 @@ export default async function HomePage() {
         {/* Hero New hero page starting from here */}
         <section className="mx-auto max-w-7xl px-5 pt-8 sm:px-6">
           <div className="relative overflow-hidden rounded-4xl bg-linear-to-br from-[#101D2F] via-[#172B45] to-[#263B55] px-7 py-16 text-white sm:px-12 sm:py-20 lg:px-16">
-            {/* Decorative background */}
             <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full border-50 border-white/5" />
             <div className="pointer-events-none absolute -bottom-40 right-1/4 h-80 w-80 rounded-full bg-amber-400/10 blur-3xl" />
 
