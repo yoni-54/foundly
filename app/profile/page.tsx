@@ -76,7 +76,6 @@ export default async function ProfilePage() {
   );
   const messageContextError =
     senderProfilesResult.error || messageItemsResult.error;
-  /*new ui*/
   return (
     <main className="min-h-screen bg-[#f5f7fa] pb-16 text-[#172033]">
       <section className="bg-[#101d2f] text-white">
@@ -217,8 +216,6 @@ export default async function ProfilePage() {
           </section>
 
           <aside className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            {/*Change the ux here it is vague and doesnt show to who the message
-            was sent or received */}
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">
