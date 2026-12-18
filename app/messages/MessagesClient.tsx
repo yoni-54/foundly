@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 
 type Message = {
@@ -81,7 +82,10 @@ export default function MessagesClient({
   currentUserId,
   profiles,
 }: MessagesClientProps) {
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const requestedUserId = searchParams.get("user");
+  const [selectedUserOverride, setSelectedUserOverride] = useState<string | null | undefined>(undefined);
+  const selectedUserId = selectedUserOverride === undefined ? requestedUserId : selectedUserOverride;
   const [message, setMessage] = useState("");
   const [messageList, setMessageList] = useState(messages);
   const [sending, setSending] = useState(false);
@@ -267,7 +271,7 @@ export default function MessagesClient({
                 return (
                   <button
                     key={userId}
-                    onClick={() => setSelectedUserId(userId)}
+                    onClick={() => setSelectedUserOverride(userId)}
                     className={`flex w-full gap-3 border-b border-gray-200 px-5 py-4 text-left transition ${
                       selectedUserId === userId
                         ? "bg-amber-50/60"
@@ -325,7 +329,7 @@ export default function MessagesClient({
               <div className="sticky top-0 z-10 flex shrink-0 items-center gap-4 border-b border-slate-100 bg-white px-6 py-5">
                 <button
                   type="button"
-                  onClick={() => setSelectedUserId(null)}
+                  onClick={() => setSelectedUserOverride(null)}
                   aria-label="Back to conversations"
                   className="rounded-full p-2 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 lg:hidden"
                 >
@@ -423,3 +427,6 @@ export default function MessagesClient({
     </div>
   );
 }
+
+
+

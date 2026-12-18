@@ -279,7 +279,7 @@ export default async function ItemDetailsPage({
                   : "Reach out to the person who found it and help reunite it with its owner."}
               </p>
               <Link
-                href={`/items/${item.id}/contact`}
+                href={`/messages?user=${encodeURIComponent(item.user_id)}`}
                 className="group mt-5 inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-xl bg-[#101D2F] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#101D2F]/10 transition hover:-translate-y-0.5 hover:bg-[#1d334d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
               >
                 Contact the poster
@@ -312,3 +312,4 @@ export default async function ItemDetailsPage({
     </main>
   );
 }
+
